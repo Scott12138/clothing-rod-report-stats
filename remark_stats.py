@@ -196,7 +196,7 @@ def parse_remark(raw):
 
     # ── 统计变量 ──
     total_mm   = 0.0    # 总毫米数（之后 /1000 → 米数）
-    base_total = 0      # 底座总计（所有底座）
+    base_total = 0      # 底座总计（仅普通底座，不含子类）
     quanbao    = 0      # 全包围底座总计
     tz_base    = 0      # T字底座总计
     ka_600     = 0      # 600卡槽总计
@@ -208,7 +208,7 @@ def parse_remark(raw):
     quantong   = 0      # 顶装全通总计
     zhuanjiao  = 0      # 顶装转角总计
     zhongtuo   = 0      # 顶装中托总计
-    luosi      = 0      # 螺丝总计（所有螺丝）
+    luosi      = 0      # 螺丝总计（仅普通螺丝，不含子类）
     rail_luosi = 0      # 轨道螺丝总计
     dz_luosi   = 0      # 顶装螺丝总计
 
@@ -226,15 +226,16 @@ def parse_remark(raw):
         if qty == 0:
             continue   # 无法解析数量则跳过
 
-        # ── 底座类（含"底座"关键词）──
+        # ── 底座类（含"底座"关键词，子类互斥，不向上汇总）──
         if "底座" in tok:
-            base_total += qty
             if "全包围" in tok:
                 quanbao += qty
-            if "T字" in tok:
+            elif "T字" in tok:
                 tz_base += qty
-            if "顶装" in tok:
+            elif "顶装" in tok:
                 dz_base += qty
+            else:
+                base_total += qty
             continue
 
         # ── 卡槽类 ──
@@ -249,13 +250,14 @@ def parse_remark(raw):
                 ka_1200 += qty
             continue
 
-        # ── 螺丝类 ──
+        # ── 螺丝类（子类互斥，不向上汇总）──
         if "螺丝" in tok:
-            luosi += qty
             if "轨道" in tok:
                 rail_luosi += qty
-            if "顶装" in tok:
+            elif "顶装" in tok:
                 dz_luosi += qty
+            else:
+                luosi += qty
             continue
 
         # ── 顶装配件（不含"底座""螺丝""卡槽"）──
