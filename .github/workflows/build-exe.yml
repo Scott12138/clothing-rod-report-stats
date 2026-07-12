@@ -5,16 +5,19 @@ on:
     branches: [main, master]
   workflow_dispatch:   # 支持手动触发
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   build:
     runs-on: windows-latest
 
     steps:
       - name: 检出代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 安装 Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -37,7 +40,7 @@ jobs:
             remark_stats.py
 
       - name: 上传 EXE 产物
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v4.6.0
         with:
           name: 衣杆报表统计-Windows
           path: dist/衣杆报表统计.exe
