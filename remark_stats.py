@@ -14,6 +14,8 @@
       + 核对列：原始备注
   - 输出文件1：源文件名（明细表）.xlsx
   - 输出文件2：源文件名（米数统计表）.xlsx  ← 按款式+颜色聚合，格式与目标表一致
+
+米数口径：尺寸是整数毫米，米数 = 毫米合计/1000，保留三位小数（如 895*1 → 0.895 米）。
 """
 
 import os, re, sys
@@ -277,7 +279,9 @@ def parse_remark(raw):
     return {
         "款式":            style,
         "颜色":            color,
-        "米数总计":        round(total_mm / 1000, 2) if total_mm > 0 else "",
+        # 尺寸是整数毫米，除以 1000 后最多三位小数（如 895*1 → 0.895 米），
+        # 保留三位不丢尾数；合计才与精确值一致。
+        "米数总计":        round(total_mm / 1000, 3) if total_mm > 0 else "",
         "底座总计":        nz(base_total),
         "全包围底座总计":  nz(quanbao),
         "T字底座总计":     nz(tz_base),
@@ -383,6 +387,8 @@ for ri, row in df_out.iterrows():
         c.fill   = PatternFill("solid", start_color=bg)
         c.border = thin_border()
         display_key = DISPLAY_COLS[ci - 1]
+        if display_key == "米数总计":
+            c.number_format = "0.000"      # 统一显示三位小数
         if display_key in NUM_COLS:
             c.alignment = RIGHT_ALIGN
         elif display_key in CENTER_COLS:
@@ -499,9 +505,9 @@ for si, style in enumerate(STAT_STYLES):
                 val = color
             else:
                 val = float(matched[key].iloc[0]) if len(matched) > 0 else 0
-                # 米数保留2位小数，其余整数
+                # 米数保留3位小数（毫米级），其余整数
                 if key == "米数总计":
-                    val = round(val, 2) if val != 0 else ""
+                    val = round(val, 3) if val != 0 else ""
                 else:
                     val = int(val) if val != 0 else ""
 
@@ -509,6 +515,8 @@ for si, style in enumerate(STAT_STYLES):
             c.font   = Font(size=10)
             c.fill   = PatternFill("solid", start_color=bg)
             c.border = thin_border()
+            if key == "米数总计":
+                c.number_format = "0.000"      # 统一显示三位小数
             if key in ("款式", "颜色"):
                 c.alignment = CENTER_ALIGN
             elif key in NUM_STAT_COLS:
